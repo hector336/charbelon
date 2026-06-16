@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Lab - Prácticas de SQL Interactivas</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- sql.js (WebAssembly SQLite) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    
+    <!-- Confetti Library for completion animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                        <path d="M3 12A9 3 0 0 0 21 12"></path>
+                    </svg>
+                    <span>SQL Lab</span>
+                </div>
+                <div class="subtitle">Intro a SQL - Práctica Interactiva</div>
+            </div>
+            
+            <div class="sidebar-progress">
+                <div class="progress-info">
+                    <span>Progreso Total</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-stats">
+                    <span id="completed-count">0</span> de <span id="total-count">24</span> completados
+                </div>
+            </div>
+
+            <nav class="topic-list" id="topic-list">
+                <!-- Dynamic topics will be loaded here -->
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary" id="reset-progress-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    Reiniciar Progreso
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="current-topic-title">
+                    <span class="topic-badge" id="topic-number">Tema 1</span>
+                    <h1 id="topic-title">Cargando tema...</h1>
+                </div>
+                <div class="topic-meta" id="topic-author">
+                    <span>Presentado por: </span><strong>Santiago</strong>
+                </div>
+            </header>
+
+            <!-- Workspace Grid -->
+            <div class="workspace-grid">
+                
+                <!-- Left Column: Lesson, Schema & Guidelines -->
+                <section class="lesson-panel card">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="lesson-tab">Lección</button>
+                        <button class="tab-btn" data-tab="schema-tab">Esquema BD Activo</button>
+                    </div>
+                    
+                    <div class="tab-content" id="lesson-tab">
+                        <div class="lesson-body" id="lesson-content">
+                            <!-- Topic text, code example and interactive exercises will load here -->
+                        </div>
+                        
+                        <div class="challenge-box">
+                            <div class="challenge-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-challenge">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                                </svg>
+                                <h3>Desafío Práctico</h3>
+                            </div>
+                            <p id="challenge-description">Escribe tu consulta para resolver la práctica...</p>
+                            <div class="challenge-hint-box" id="hint-box" style="display: none;">
+                                <div class="hint-title">Pista:</div>
+                                <div id="challenge-hint">Aquí irá una pista.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content hidden" id="schema-tab">
+                        <div class="schema-info">
+                            <p>Esta es la estructura actual de la base de datos SQLite en tu navegador. Los cambios que realices se reflejarán aquí en tiempo real.</p>
+                        </div>
+                        <div class="schema-viewer" id="schema-viewer">
+                            <!-- Active tables and their structures will be rendered here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Column: Code Editor & Results Console -->
+                <section class="editor-panel">
+                    <!-- Editor Box -->
+                    <div class="editor-card card">
+                        <div class="editor-header">
+                            <div class="editor-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                                    <polyline points="16 18 22 12 16 6"></polyline>
+                                    <polyline points="8 6 2 12 8 18"></polyline>
+                                </svg>
+                                <span>Consola de Consulta SQL</span>
+                            </div>
+                            <div class="editor-actions">
+                                <button class="btn-sm btn-secondary" id="btn-format-sql">Formatear</button>
+                                <button class="btn-sm btn-secondary" id="btn-clear-sql">Limpiar</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Helper Chips -->
+                        <div class="sql-helper-chips">
+                            <button class="chip" data-sql="SELECT * FROM ">SELECT</button>
+                            <button class="chip" data-sql="WHERE ">WHERE</button>
+                            <button class="chip" data-sql="INSERT INTO ">INSERT</button>
+                            <button class="chip" data-sql="UPDATE ">UPDATE</button>
+                            <button class="chip" data-sql="DELETE FROM ">DELETE</button>
+                            <button class="chip" data-sql="INNER JOIN ">JOIN</button>
+                            <button class="chip" data-sql="GROUP BY ">GROUP BY</button>
+                            <button class="chip" data-sql="ORDER BY ">ORDER BY</button>
+                            <button class="chip" data-sql="LIMIT ">LIMIT</button>
+                        </div>
+
+                        <!-- Textarea Editor -->
+                        <div class="editor-container">
+                            <div class="line-numbers">
+                                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+                            </div>
+                            <textarea id="sql-editor" spellcheck="false" placeholder="-- Escribe tu consulta SQL aquí y presiona Ejecutar..."></textarea>
+                        </div>
+                        
+                        <!-- Footer Action Buttons -->
+                        <div class="editor-footer">
+                            <button class="btn btn-secondary" id="btn-show-hint">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                Pista
+                            </button>
+                            <button class="btn btn-secondary" id="btn-reset-db">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                                    <path d="M2.5 2v6h6M21.5 22v-6h-6"></path>
+                                    <path d="M22 11.5A10 10 0 0 0 3.2 7.2L2.5 8M2 12.5a10 10 0 0 0 18.8 4.3l.7-.8"></path>
+                                </svg>
+                                Reiniciar BD
+                            </button>
+                            <button class="btn btn-primary" id="btn-run-query">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                Ejecutar Consulta
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Output Console Card -->
+                    <div class="console-card card">
+                        <div class="console-header">
+                            <div class="console-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                                    <line x1="7" y1="2" x2="7" y2="22"></line>
+                                    <line x1="17" y1="2" x2="17" y2="22"></line>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                </svg>
+                                <span>Resultados de la Consulta</span>
+                            </div>
+                            <span class="execution-time" id="execution-time" style="display: none;">0ms</span>
+                        </div>
+                        
+                        <div class="console-body" id="console-body">
+                            <div class="console-welcome">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="welcome-icon">
+                                    <code class="code-terminal">_</code>
+                                    <polyline points="4 17 10 11 4 5"></polyline>
+                                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                                </svg>
+                                <p>Las respuestas de tu base de datos aparecerán aquí. Escribe tu código y haz clic en "Ejecutar Consulta".</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Success Dialog overlay (Hidden by default) -->
+                    <div class="success-banner card hidden" id="success-banner">
+                        <div class="success-banner-content">
+                            <div class="success-icon-circle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                            <div class="success-text">
+                                <h3>¡Excelente trabajo!</h3>
+                                <p>Has resuelto este desafío correctamente. Tu progreso ha sido guardado.</p>
+                            </div>
+                            <button class="btn btn-success" id="btn-next-topic">
+                                Siguiente Tema
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-right">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+    
+    <!-- Custom script -->
+    <script src="script.js"></script>
+</body>
+</html>
